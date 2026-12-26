@@ -4,286 +4,515 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RVC STUDIO — AI Voice Lab</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>RVC STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --pink:#ff3d9a;
+  --pink2:#ff80bd;
+  --bg:#100811;
+  --panel:#1d1020;
+  --muted:#a991a8;
+  --border:#42243e;
+}
 *{box-sizing:border-box}
-:root{--pink:#ff45b5;--bg:#100811;--panel:#1d1120;--muted:#a991aa}
-body{margin:0;background:var(--bg);color:white;font-family:Montserrat,Arial,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#45142f 0%,transparent 40%),var(--bg);color:white;font-family:Montserrat,sans-serif;min-height:100vh}
 button,input{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 10%,#50143e,transparent 55%),var(--bg)}
-.auth-card{width:min(440px,100%);background:var(--panel);padding:35px;border:1px solid #63304f;border-radius:25px}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-card{width:100%;max-width:440px;background:#1b101e;border:1px solid var(--border);border-radius:25px;padding:38px;box-shadow:0 20px 90px #0008}
+.logo{font-size:30px;font-weight:900;letter-spacing:-1.5px}
 .logo span{color:var(--pink)}
-.logo small{display:block;font-size:9px;letter-spacing:5px;color:#a991aa;margin-top:5px}
-h1{font-size:28px}
-.subtitle{font-size:12px;color:var(--muted);line-height:1.8}
-.tabs{display:flex;gap:8px;margin:20px 0}
-.btn{border:0;border-radius:11px;padding:13px 18px;background:linear-gradient(100deg,#ff36a8,#ff91d1);color:#260b20;font-weight:900;font-size:11px}
-.btn.secondary{background:#352239;color:white;border:1px solid #52334f}
-.field{margin:17px 0}
-.field label{display:block;font-size:10px;margin-bottom:8px;color:#e9cde3}
-.field input{width:100%;padding:14px;background:#100b14;color:white;border:1px solid #493047;border-radius:10px;outline:none}
-.field input:focus{border-color:var(--pink)}
-.message{font-size:11px;line-height:1.7;margin-top:13px;overflow-wrap:anywhere}
-.error{color:#ff789d}.success{color:#8ce5b8}
+.tagline{color:var(--muted);font-size:12px;letter-spacing:3px;margin-top:8px}
+.auth-card h2{font-size:23px;margin:34px 0 8px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:25px}
+.field{margin:16px 0}
+.field label{display:block;font-size:12px;color:#d9bfd4;margin-bottom:9px}
+input{width:100%;background:#100b13;border:1px solid #493047;color:white;padding:15px;border-radius:12px;outline:none}
+input:focus{border-color:var(--pink)}
+.primary{width:100%;border:0;border-radius:12px;padding:15px;background:linear-gradient(100deg,#ff3195,#c42caa);color:white;font-weight:800;box-shadow:0 8px 25px #ff319533}
+.primary:disabled{opacity:.5;cursor:wait}
+.switch{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+.link{color:#ff75b7;cursor:pointer;font-weight:700}
+.message{font-size:12px;line-height:1.6;margin-top:16px;padding:12px;border-radius:10px;display:none;overflow-wrap:anywhere}
+.message.error{display:block;background:#4b1829;color:#ffb1c9}
+.message.success{display:block;background:#183c2b;color:#b5ffd0}
 .app{min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:235px;padding:28px 19px;background:#170d1b;border-right:1px solid #352239;display:flex;flex-direction:column;z-index:5}
-.nav-title{font-size:9px;letter-spacing:2px;color:#896d8c;margin:38px 10px 12px}
-.nav-btn{display:block;width:100%;padding:14px 12px;border:0;border-radius:10px;background:none;color:#c5aec6;text-align:left;font-size:11px;font-weight:700;margin-bottom:4px}
-.nav-btn:hover,.nav-btn.active{background:#40203c;color:#ff8bce}
-.sidebar-user{margin-top:auto;border:1px solid #493047;border-radius:12px;padding:12px;overflow-wrap:anywhere;font-size:10px}
-.sidebar-user small{display:block;color:var(--muted);margin-top:5px}
-.main{margin-left:235px;padding:32px 5%;max-width:1600px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
-.eyebrow{font-size:10px;letter-spacing:3px;color:#ff91d0;font-weight:800}
-h1{margin:9px 0;font-weight:900}
-.pill{border:1px solid #70345e;border-radius:30px;padding:10px 14px;color:#ff9bd5;font-size:9px}
-.page{display:none}.page.active{display:block}
-.hero{padding:35px;border:1px solid #69345b;border-radius:22px;background:radial-gradient(circle at 90% 15%,#63234f,transparent 40%),linear-gradient(120deg,#2c142b,#19101e);margin-bottom:20px}
-.hero h2{font-size:clamp(25px,3vw,38px);margin:10px 0}
-.hero p{font-size:12px;color:#ddc6da;line-height:1.9;max-width:500px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0 32px}
-.stat,.panel,.model{background:var(--panel);border:1px solid #38243b;border-radius:16px;padding:20px}
-.stat small{font-size:9px;color:var(--muted)}
-.stat strong{display:block;font-size:27px;margin-top:10px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 15px}
-.head h2{font-size:17px}
-.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.model{min-width:0}
-.model-icon{font-size:25px;color:#ff8dce;margin-bottom:12px}
-.model h3{font-size:13px;overflow-wrap:anywhere}
-.model p{font-size:10px;color:var(--muted);line-height:1.7}
-.status{font-size:9px;color:#ff9bd5;background:#40203c;padding:7px 10px;border-radius:20px}
-.model-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:17px}
-.model-actions button{padding:9px 12px;font-size:9px}
-.empty{grid-column:1/-1;text-align:center;padding:40px;border:1px dashed #69415e;border-radius:16px;color:var(--muted);font-size:11px}
-.empty strong{display:block;color:white;margin-bottom:8px}
-.form-card{max-width:650px}
-.upload{padding:25px;border:1px dashed #a34882;border-radius:13px;text-align:center;background:#29162a}
-.upload p{font-size:10px;color:var(--muted)}
-.upload input{max-width:100%;font-size:10px;color:white}
-.notice{font-size:10px;color:var(--muted);line-height:1.8;margin:15px 0}
-.file-list{font-size:10px;color:#ff9bd5;margin-top:12px;line-height:1.8;overflow-wrap:anywhere}
-.footer{font-size:9px;color:#77647a;margin-top:40px;line-height:1.8}
-@media(max-width:1000px){.models{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){
-.sidebar{inset:auto 0 0;width:100%;height:auto;padding:7px;display:block;border:0;border-top:1px solid #493047}
-.sidebar .logo,.sidebar .nav-title,.sidebar-user{display:none}
-.sidebar nav{display:flex;justify-content:space-around;gap:3px}
-.nav-btn{flex:1;text-align:center;font-size:9px;padding:12px 4px;margin:0}
-.main{margin:0;padding:24px 16px 100px}
-.models{grid-template-columns:1fr}
-.stats{gap:7px}
-.stat{padding:12px}
-.stat strong{font-size:20px}
-.hero{padding:24px}
-.top{align-items:flex-start}
-.pill{font-size:8px;padding:8px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:#170d19;border-right:1px solid var(--border);padding:30px 20px;display:flex;flex-direction:column;z-index:5}
+.nav-title{font-size:10px;letter-spacing:2px;color:#8e748a;margin:35px 12px 12px}
+.nav-btn{width:100%;border:0;background:transparent;color:#c9b6c7;text-align:left;padding:14px 13px;border-radius:11px;margin:3px 0;font-weight:600;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:#3a1832;color:#ff8bc3}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:11px;line-height:1.8}
+.main{margin-left:245px;padding:38px 5%;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;gap:15px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--pink);font-weight:800}
+h1{font-size:34px;margin:9px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.pill{background:#32172c;border:1px solid #673151;border-radius:30px;padding:10px 15px;font-size:11px;color:#ff9acb}
+.panel{background:linear-gradient(145deg,#241426,#1a101d);border:1px solid var(--border);border-radius:20px;padding:25px;margin-bottom:20px}
+.panel h3{margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.stat{background:#211323;border:1px solid var(--border);padding:22px;border-radius:17px}
+.stat strong{display:block;font-size:28px;color:#ff78b9;margin-bottom:8px}
+.stat span{font-size:11px;color:var(--muted)}
+.action{display:inline-block;width:auto;padding:13px 20px;margin-top:12px}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
+.model-card{background:#211323;border:1px solid var(--border);border-radius:17px;padding:20px}
+.model-card h3{font-size:16px;margin:0 0 12px}
+.status{font-size:10px;color:#ff9acb;background:#421d38;padding:6px 10px;border-radius:20px;display:inline-block}
+.small-btn{border:1px solid #63334f;background:#32172c;color:#ffadd1;border-radius:9px;padding:9px 12px;font-size:11px;margin-top:15px}
+.form-row{margin:18px 0}
+.form-row label{display:block;font-size:12px;margin-bottom:9px;color:#d8c1d5}
+.form-row input{margin-bottom:5px}
+input[type=file]{padding:12px}
+.empty{padding:35px;text-align:center;border:1px dashed #69415e;border-radius:16px;color:var(--muted);font-size:13px}
+#logout{background:transparent;border:1px solid #63334f;color:#ff9acb;border-radius:10px;padding:10px 13px;font-size:12px}
+@media(max-width:750px){
+ .sidebar{position:relative;width:100%;height:auto;bottom:auto;padding:18px;display:block}
+ .sidebar .nav-title,.sidebar-bottom{display:none}
+ .sidebar nav{display:flex;gap:5px;overflow-x:auto;margin-top:15px}
+ .nav-btn{white-space:nowrap;width:auto;padding:11px}
+ .main{margin:0;padding:25px 18px}
+ .stats{grid-template-columns:1fr}
+ .auth-card{padding:27px 22px}
+ h1{font-size:27px}
 }
 </style>
 </head>
 <body>
 
-<div class="auth" id="authScreen">
- <div class="auth-card">
-  <div class="logo">RVC<span>STUDIO</span><small>AI VOICE LAB</small></div>
-  <div class="eyebrow" style="margin-top:30px">WELCOME TO YOUR VOICE LAB</div>
-  <h1 id="authTitle">Создать аккаунт</h1>
-  <p class="subtitle" id="authDesc">Твоя персональная лаборатория AI-голосов.</p>
-  <div class="tabs">
-   <button class="btn" id="signupTab" onclick="setMode('signup')">РЕГИСТРАЦИЯ</button>
-   <button class="btn secondary" id="loginTab" onclick="setMode('login')">ВОЙТИ</button>
+<section id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo">RVC <span>STUDIO</span></div>
+    <div class="tagline">VOICE CREATION PLATFORM</div>
+
+    <div id="loginForm">
+      <h2>С возвращением ✨</h2>
+      <div class="sub">Войди в свой аккаунт RVC STUDIO.</div>
+      <form id="login">
+        <div class="field">
+          <label>EMAIL</label>
+          <input id="loginEmail" type="email" placeholder="you@email.com" required>
+        </div>
+        <div class="field">
+          <label>ПАРОЛЬ</label>
+          <input id="loginPassword" type="password" placeholder="Твой пароль" required>
+        </div>
+        <button class="primary" id="loginButton" type="submit">ВОЙТИ В АККАУНТ</button>
+      </form>
+      <div class="switch">Ещё нет аккаунта? <span class="link" id="showSignup">Создать аккаунт</span></div>
+    </div>
+
+    <div id="signupForm" class="hidden">
+      <h2>Создай аккаунт 💗</h2>
+      <div class="sub">Присоединяйся к RVC STUDIO.</div>
+      <form id="signup">
+        <div class="field">
+          <label>EMAIL</label>
+          <input id="signupEmail" type="email" placeholder="you@email.com" required>
+        </div>
+        <div class="field">
+          <label>ПАРОЛЬ</label>
+          <input id="signupPassword" type="password" minlength="6" placeholder="Минимум 6 символов" required>
+        </div>
+        <button class="primary" id="signupButton" type="submit">СОЗДАТЬ АККАУНТ</button>
+      </form>
+      <div class="switch">Уже есть аккаунт? <span class="link" id="showLogin">Войти</span></div>
+    </div>
+    <div id="authMessage" class="message"></div>
   </div>
-  <form id="authForm">
-   <div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="you@example.com" required></div>
-   <div class="field"><label>ПАРОЛЬ</label><input id="password" type="password" minlength="6" placeholder="Минимум 6 символов" required></div>
-   <button class="btn" id="authSubmit" style="width:100%">СОЗДАТЬ АККАУНТ</button>
-  </form>
-  <div id="authMessage" class="message"></div>
-  <p class="subtitle">Загружай только голоса, на использование которых у тебя есть разрешение.</p>
- </div>
-</div>
+</section>
 
-<div class="app hidden" id="app">
- <aside class="sidebar">
-  <div class="logo">RVC<span>STUDIO</span><small>AI VOICE LAB</small></div>
-  <div class="nav-title">WORKSPACE</div>
-  <nav>
-   <button class="nav-btn active" onclick="showPage('dashboard',this)">✦ Dashboard</button>
-   <button class="nav-btn" onclick="showPage('create',this)">＋ Create model</button>
-   <button class="nav-btn" onclick="showPage('models',this)">◇ My models</button>
-  </nav>
-  <div class="nav-title">MORE</div>
-  <nav>
-   <button class="nav-btn" onclick="comingSoon()">♫ Voice converter</button>
-   <button class="nav-btn" onclick="showPage('settings',this)">⚙ Settings</button>
-  </nav>
-  <div class="sidebar-user"><strong id="userEmail"></strong><small>RVC STUDIO MEMBER</small><button class="nav-btn" onclick="logout()">↪ Выйти</button></div>
- </aside>
+<section id="appScreen" class="app hidden">
+  <aside class="sidebar">
+    <div class="logo">RVC <span>STUDIO</span></div>
+    <div class="nav-title">WORKSPACE</div>
+    <nav>
+      <button class="nav-btn active" data-page="dashboard">✦ Главная</button>
+      <button class="nav-btn" data-page="models">♡ Мои модели</button>
+      <button class="nav-btn" data-page="create">＋ Создать модель</button>
+    </nav>
+    <div class="sidebar-bottom">RVC STUDIO<br>VOICE CREATION PLATFORM<br>© 2026</div>
+  </aside>
 
- <main class="main">
-  <div class="top">
-   <div><div class="eyebrow">YOUR PERSONAL VOICE LAB</div><h1 id="pageTitle">Dashboard</h1><div class="subtitle">Создавай. Загружай. Управляй своими голосами.</div></div>
-   <div class="pill">✦ PRIVATE WORKSPACE</div>
-  </div>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">YOUR CREATIVE SPACE</div>
+        <h1 id="pageTitle">Главная</h1>
+        <div class="muted" id="userEmail"></div>
+      </div>
+      <button id="logout">Выйти ↗</button>
+    </div>
 
-  <section class="page active" id="dashboard">
-   <div class="hero">
-    <div class="eyebrow">WELCOME TO RVC STUDIO</div>
-    <h2>Your voice.<br>Your rules.</h2>
-    <p>Твоя персональная лаборатория AI-голосов. Создавай проекты, загружай аудиодатасеты и управляй своими моделями.</p>
-    <button class="btn" onclick="showPage('create')">＋ CREATE NEW MODEL</button>
-   </div>
-   <div class="stats">
-    <div class="stat"><small>MY MODELS</small><strong id="statModels">0</strong></div>
-    <div class="stat"><small>UPLOADED FILES</small><strong id="statFiles">0</strong></div>
-    <div class="stat"><small>ACCOUNT</small><strong style="font-size:15px">ACTIVE ✦</strong></div>
-   </div>
-   <div class="head"><h2>Recent models</h2><button class="btn secondary" onclick="showPage('models')">VIEW ALL →</button></div>
-   <div class="models" id="recentModels"></div>
-  </section>
+    <section id="dashboardPage">
+      <div class="panel">
+        <div class="eyebrow">WELCOME TO YOUR STUDIO</div>
+        <h1>Твоя студия голосов.</h1>
+        <p class="muted">Создавай проекты, загружай аудиоматериалы и управляй своими голосовыми моделями в одном месте.</p>
+        <button class="primary action" id="dashboardCreate">＋ СОЗДАТЬ МОДЕЛЬ</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="modelCount">0</strong><span>МОИ МОДЕЛИ</span></div>
+        <div class="stat"><strong>RVC</strong><span>VOICE WORKSPACE</span></div>
+        <div class="stat"><strong>∞</strong><span>ТВОИ ИДЕИ</span></div>
+      </div>
+      <div class="panel">
+        <h3>Последние проекты</h3>
+        <div id="recentModels" class="empty">Пока проектов нет. Создай свою первую модель!</div>
+      </div>
+    </section>
 
-  <section class="page" id="create">
-   <div class="panel form-card">
-    <div class="eyebrow">NEW VOICE PROJECT</div>
-    <h2>Create your model ✦</h2>
-    <p class="subtitle">Придумай название и добавь аудиофайлы.</p>
-    <form id="modelForm">
-     <div class="field"><label>MODEL NAME</label><input id="modelName" maxlength="70" placeholder="My Pink Voice" required></div>
-     <div class="field"><label>VOICE DATASET</label>
-      <div class="upload"><div style="font-size:28px">♢</div><strong>Upload audio files</strong><p>WAV, MP3, FLAC</p><input id="audioFiles" type="file" accept=".wav,.mp3,.flac,audio/*" multiple><div class="file-list" id="fileList">Файлы не выбраны</div></div>
-     </div>
-     <div class="field"><label><input type="checkbox" id="rights" required style="width:auto"> Я имею право использовать этот голос и аудиозаписи.</label></div>
-     <p class="notice">Файлы будут загружены в приватное хранилище. Каждый пользователь видит только собственные файлы.</p>
-     <button class="btn" id="createBtn">CREATE MODEL ✦</button>
-     <div id="modelMessage" class="message"></div>
-    </form>
-   </div>
-  </section>
+    <section id="modelsPage" class="hidden">
+      <div class="panel">
+        <h3>Мои модели</h3>
+        <p class="muted">Все твои сохранённые проекты.</p>
+        <div id="modelList" class="model-grid"></div>
+      </div>
+    </section>
 
-  <section class="page" id="models">
-   <div class="head"><h2>My voice models</h2><button class="btn" onclick="showPage('create')">＋ CREATE MODEL</button></div>
-   <div class="models" id="allModels"></div>
-  </section>
-
-  <section class="page" id="settings">
-   <div class="panel form-card"><div class="eyebrow">YOUR ACCOUNT</div><h2>Settings</h2><div class="field"><label>EMAIL</label><input id="settingsEmail" readonly></div><button class="btn secondary" onclick="logout()">LOG OUT</button></div>
-  </section>
-  <div class="footer">RVC STUDIO © 2026 · AI VOICE LAB · Use voice data only with appropriate permission.</div>
- </main>
-</div>
+    <section id="createPage" class="hidden">
+      <div class="panel">
+        <div class="eyebrow">NEW PROJECT</div>
+        <h3>Создать модель</h3>
+        <p class="muted">Добавь название проекта и аудиофайлы для своего датасета.</p>
+        <form id="createModel">
+          <div class="form-row">
+            <label>НАЗВАНИЕ МОДЕЛИ</label>
+            <input id="modelName" type="text" maxlength="80" placeholder="Например: My Voice Model" required>
+          </div>
+          <div class="form-row">
+            <label>АУДИОФАЙЛЫ (WAV, MP3, FLAC, M4A, OGG)</label>
+            <input id="audioFiles" type="file" accept=".wav,.mp3,.flac,.m4a,.ogg,audio/*" multiple>
+            <div class="muted">Можно загрузить несколько файлов. Используй только записи, на которые у тебя есть разрешение.</div>
+          </div>
+          <button class="primary" id="createButton" type="submit">СОЗДАТЬ ПРОЕКТ</button>
+        </form>
+        <div id="createMessage" class="message"></div>
+      </div>
+    </section>
+  </main>
+</section>
 
 <script>
-const URL="https://uvkzovfdrplsgtcvnhcu.supabase.co";
-const KEY="sb_publishable_Tb2j4o8a4pYvfVR0b5FLPg_V4SxAd7V";
-const BUCKET="voice-datasets";
-const db=window.supabase.createClient(URL,KEY);
-let user=null,models=[],mode="signup";
-const $=id=>document.getElementById(id);
+const SUPABASE_URL = "https://uvkzovfdrplsgtcvnhcu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Tb2j4o8a4pYvfVR0b5FLPg_V4SxAd7V";
+const BUCKET = "voice-datasets";
 
-function msg(id,text,type=""){const el=$(id);el.textContent=text;el.className="message "+type}
-function setMode(m){
- mode=m;
- $("authTitle").textContent=m==="signup"?"Создать аккаунт":"С возвращением";
- $("authDesc").textContent=m==="signup"?"Твоя персональная лаборатория AI-голосов.":"Войди в свой личный кабинет.";
- $("authSubmit").textContent=m==="signup"?"СОЗДАТЬ АККАУНТ":"ВОЙТИ";
- $("signupTab").className=m==="signup"?"btn":"btn secondary";
- $("loginTab").className=m==="login"?"btn":"btn secondary";
- msg("authMessage","");
-}
-$("authForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const b=$("authSubmit");b.disabled=true;b.textContent="ПОДОЖДИ...";
- try{
-  const result=mode==="signup"
-   ?await db.auth.signUp({email:$("email").value.trim(),password:$("password").value})
-   :await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-  if(result.error)throw result.error;
-  if(mode==="signup"&&!result.data.session)msg("authMessage","Аккаунт создан! Проверь почту, если подтверждение email включено.","success");
-  else msg("authMessage","Успешно! Открываем кабинет...","success");
- }catch(err){msg("authMessage",err.message,"error")}
- finally{b.disabled=false;b.textContent=mode==="signup"?"СОЗДАТЬ АККАУНТ":"ВОЙТИ"}
-});
-async function logout(){await db.auth.signOut();user=null;$("app").classList.add("hidden");$("authScreen").classList.remove("hidden");setMode("login")}
-function showPage(id,button){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
- if(button)button.classList.add("active");
- $("pageTitle").textContent=({dashboard:"Dashboard",create:"Create model",models:"My models",settings:"Settings"})[id];
-}
-function comingSoon(){alert("Эта функция появится на следующем этапе RVC STUDIO ✦")}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-async function enterApp(u){
- user=u;
- $("authScreen").classList.add("hidden");$("app").classList.remove("hidden");
- $("userEmail").textContent=u.email;$("settingsEmail").value=u.email;
- await loadModels();
+let currentUser = null;
+let models = [];
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, text, type = "error") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message " + type;
 }
-async function loadModels(){
- const {data,error}=await db.from("models").select("*").order("created_at",{ascending:false});
- if(error){console.error(error);alert("Ошибка загрузки: "+error.message);return}
- models=data||[];render();
+function clearMessage(id) {
+  $(id).textContent = "";
+  $(id).className = "message";
 }
-function render(){
- $("statModels").textContent=models.length;
- $("statFiles").textContent=models.reduce((n,m)=>n+(m.dataset_paths||[]).length,0);
- const html=models.length?models.map(m=>`
- <article class="model"><div class="model-icon">✧</div><span class="status">${esc(m.status||"draft")}</span>
- <h3>${esc(m.name)}</h3><p>${(m.dataset_paths||[]).length} audio files · ${new Date(m.created_at).toLocaleDateString("ru-RU")}</p>
- <div class="model-actions"><span style="font-size:9px;color:#a991aa">VOICE PROJECT</span><button class="btn secondary" onclick="deleteModel('${m.id}')">DELETE</button></div></article>`).join("")
- :'<div class="empty"><strong>Пока нет моделей ✦</strong>Создай свой первый голосовой проект.</div>';
- $("recentModels").innerHTML=html;$("allModels").innerHTML=html;
+function friendlyError(error) {
+  return error?.message || "Неизвестная ошибка. Попробуй ещё раз.";
 }
-$("audioFiles").addEventListener("change",()=>{
- const f=Array.from($("audioFiles").files||[]);
- $("fileList").textContent=f.length?f.map(x=>x.name+" ("+(x.size/1048576).toFixed(2)+" MB)").join(" · "):"Файлы не выбраны";
-});
-$("modelForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!user)return;
- const name=$("modelName").value.trim(),files=Array.from($("audioFiles").files||[]);
- if(!$("rights").checked)return msg("modelMessage","Подтверди право использовать этот голос.","error");
- if(files.some(f=>!["wav","mp3","flac"].includes(f.name.split(".").pop().toLowerCase())))return msg("modelMessage","Разрешены только WAV, MP3 и FLAC.","error");
- const b=$("createBtn"),id=crypto.randomUUID(),paths=[];
- b.disabled=true;msg("modelMessage","Создаём проект...");
- try{
-  const {error}=await db.from("models").insert({id,user_id:user.id,name,status:"draft",dataset_paths:[]});
-  if(error)throw error;
-  for(let i=0;i<files.length;i++){
-   const f=files[i],safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const path=user.id+"/"+id+"/"+i+"_"+safe;
-   b.textContent="ЗАГРУЗКА "+(i+1)+"/"+files.length;
-   const {error:up}=await db.storage.from(BUCKET).upload(path,f,{upsert:false});
-   if(up)throw up;paths.push(path);
+function setLoading(button, loading, text) {
+  button.disabled = loading;
+  if (loading) {
+    button.dataset.oldText = button.textContent;
+    button.textContent = text || "Загрузка...";
+  } else {
+    button.textContent = button.dataset.oldText || text || "Готово";
   }
-  const {error:update}=await db.from("models").update({dataset_paths:paths}).eq("id",id).eq("user_id",user.id);
-  if(update)throw update;
-  $("modelForm").reset();$("fileList").textContent="Файлы не выбраны";
-  msg("modelMessage","Модель создана, файлы загружены! ✦","success");
-  await loadModels();showPage("models");
- }catch(err){
-  if(paths.length)await db.storage.from(BUCKET).remove(paths);
-  await db.from("models").delete().eq("id",id).eq("user_id",user.id);
-  msg("modelMessage","Ошибка: "+err.message,"error");
- }finally{b.disabled=false;b.textContent="CREATE MODEL ✦"}
-});
-async function deleteModel(id){
- const m=models.find(x=>x.id===id);if(!m||!confirm("Удалить модель «"+m.name+"» и её файлы?"))return;
- const paths=m.dataset_paths||[];
- if(paths.length){const {error}=await db.storage.from(BUCKET).remove(paths);if(error){alert(error.message);return}}
- const {error}=await db.from("models").delete().eq("id",id).eq("user_id",user.id);
- if(error){alert(error.message);return}await loadModels();
 }
-db.auth.onAuthStateChange((event,session)=>{
- if(session?.user)enterApp(session.user);
- else{user=null;$("app").classList.add("hidden");$("authScreen").classList.remove("hidden")}
+
+$("showSignup").onclick = () => {
+  $("loginForm").classList.add("hidden");
+  $("signupForm").classList.remove("hidden");
+  clearMessage("authMessage");
+};
+$("showLogin").onclick = () => {
+  $("signupForm").classList.add("hidden");
+  $("loginForm").classList.remove("hidden");
+  clearMessage("authMessage");
+};
+
+$("signup").addEventListener("submit", async e => {
+  e.preventDefault();
+  clearMessage("authMessage");
+
+  const button = $("signupButton");
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
+
+  setLoading(button, true, "СОЗДАЁМ АККАУНТ...");
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.href
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showMessage("authMessage", "Аккаунт создан! Открываем студию...", "success");
+      await enterApp(data.session.user);
+    } else {
+      showMessage("authMessage", "Аккаунт создан! Проверь почту и подтверди адрес, затем войди в аккаунт.", "success");
+    }
+  } catch (error) {
+    showMessage("authMessage", friendlyError(error));
+  } finally {
+    setLoading(button, false);
+  }
 });
-(async()=>{const {data}=await db.auth.getSession();if(data.session?.user)await enterApp(data.session.user)})();
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  clearMessage("authMessage");
+
+  const button = $("loginButton");
+  setLoading(button, true, "ВХОД...");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+
+    if (error) throw error;
+    await enterApp(data.user);
+  } catch (error) {
+    showMessage("authMessage", friendlyError(error));
+  } finally {
+    setLoading(button, false);
+  }
+});
+
+async function enterApp(user) {
+  if (!user) return;
+  currentUser = user;
+  $("authScreen").classList.add("hidden");
+  $("appScreen").classList.remove("hidden");
+  $("userEmail").textContent = user.email || "";
+  await loadModels();
+}
+
+async function loadModels() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("models")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  models = data || [];
+  renderModels();
+}
+
+function renderModels() {
+  $("modelCount").textContent = models.length;
+
+  if (!models.length) {
+    $("modelList").innerHTML = '<div class="empty">У тебя пока нет моделей. Создай первый проект!</div>';
+    $("recentModels").innerHTML = '<div class="empty">Пока проектов нет. Создай свою первую модель!</div>';
+    return;
+  }
+
+  $("modelList").innerHTML = models.map(model => `
+    <div class="model-card">
+      <h3>${escapeHTML(model.name)}</h3>
+      <span class="status">${escapeHTML(model.status || "draft")}</span>
+      <p class="muted">${(model.dataset_paths || []).length} аудиофайлов</p>
+      <p class="muted">${new Date(model.created_at).toLocaleDateString("ru-RU")}</p>
+      <button class="small-btn" onclick="deleteModel('${model.id}')">Удалить проект</button>
+    </div>
+  `).join("");
+
+  $("recentModels").innerHTML = models.slice(0, 3).map(model => `
+    <div class="model-card" style="margin:10px 0">
+      <h3>${escapeHTML(model.name)}</h3>
+      <span class="status">${escapeHTML(model.status || "draft")}</span>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+async function deleteModel(id) {
+  const model = models.find(m => m.id === id);
+  if (!model) return;
+  if (!confirm("Удалить проект «" + model.name + "» и его аудиофайлы?")) return;
+
+  try {
+    const paths = model.dataset_paths || [];
+
+    if (paths.length) {
+      const { error: storageError } = await db.storage.from(BUCKET).remove(paths);
+      if (storageError) throw storageError;
+    }
+
+    const { error } = await db.from("models").delete().eq("id", id);
+    if (error) throw error;
+
+    await loadModels();
+  } catch (error) {
+    alert("Не удалось удалить проект: " + friendlyError(error));
+  }
+}
+window.deleteModel = deleteModel;
+
+$("createModel").addEventListener("submit", async e => {
+  e.preventDefault();
+  clearMessage("createMessage");
+
+  if (!currentUser) {
+    showMessage("createMessage", "Сначала войди в аккаунт.");
+    return;
+  }
+
+  const button = $("createButton");
+  const name = $("modelName").value.trim();
+  const files = Array.from($("audioFiles").files || []);
+
+  if (!name) {
+    showMessage("createMessage", "Введи название модели.");
+    return;
+  }
+
+  setLoading(button, true, "СОЗДАЁМ ПРОЕКТ...");
+
+  try {
+    const { data: model, error: insertError } = await db
+      .from("models")
+      .insert({
+        user_id: currentUser.id,
+        name,
+        status: "draft",
+        dataset_paths: []
+      })
+      .select()
+      .single();
+
+    if (insertError) throw insertError;
+
+    const uploadedPaths = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${currentUser.id}/${model.id}/${i}_${safeName}`;
+
+      const { error: uploadError } = await db.storage
+        .from(BUCKET)
+        .upload(path, file, { upsert: false });
+
+      if (uploadError) throw uploadError;
+      uploadedPaths.push(path);
+    }
+
+    if (uploadedPaths.length) {
+      const { error: updateError } = await db
+        .from("models")
+        .update({ dataset_paths: uploadedPaths })
+        .eq("id", model.id);
+
+      if (updateError) throw updateError;
+    }
+
+    $("createModel").reset();
+    showMessage("createMessage", "Проект успешно создан и сохранён!", "success");
+    await loadModels();
+
+  } catch (error) {
+    showMessage("createMessage", "Ошибка: " + friendlyError(error));
+    await loadModels();
+  } finally {
+    setLoading(button, false);
+  }
+});
+
+function showPage(page) {
+  const pages = ["dashboard", "models", "create"];
+  pages.forEach(name => {
+    $(name + "Page").classList.toggle("hidden", name !== page);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const titles = {
+    dashboard: "Главная",
+    models: "Мои модели",
+    create: "Создать модель"
+  };
+
+  $("pageTitle").textContent = titles[page];
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+$("dashboardCreate").onclick = () => showPage("create");
+
+$("logout").onclick = async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(friendlyError(error));
+    return;
+  }
+  currentUser = null;
+  models = [];
+  $("appScreen").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  $("loginForm").classList.remove("hidden");
+  $("signupForm").classList.add("hidden");
+};
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session?.user) {
+    setTimeout(() => {
+      if (!currentUser || currentUser.id !== session.user.id) {
+        enterApp(session.user);
+      }
+    }, 0);
+  } else if (event === "SIGNED_OUT") {
+    currentUser = null;
+    $("appScreen").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+  }
+});
+
+(async () => {
+  const { data, error } = await db.auth.getSession();
+  if (error) {
+    showMessage("authMessage", friendlyError(error));
+    return;
+  }
+  if (data.session?.user) {
+    await enterApp(data.session.user);
+  }
+})();
 </script>
 </body>
 </html>
